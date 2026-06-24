@@ -4,9 +4,26 @@ export const resolvers = {
 
     Query: {
 
-        getTodos: async () => {
+        getTodos: async (
 
-            return await Todo.find();
+            _: unknown,
+
+            {
+                page = 1,
+                limit = 5
+            }: {
+                page?: number;
+                limit?: number;
+            }
+
+        ) => {
+
+            const skip =
+                (page - 1) * limit;
+
+            return await Todo.find()
+                .skip(skip)
+                .limit(limit);
 
         },
 
@@ -18,6 +35,25 @@ export const resolvers = {
             return await Todo.findById(
                 id
             );
+
+        },
+
+        searchTodos: async (
+            _: unknown,
+            { title }: { title: string }
+        ) => {
+
+            return await Todo.find({
+
+                title: {
+
+                    $regex: title,
+
+                    $options: "i"
+
+                }
+
+            });
 
         }
 
@@ -41,7 +77,15 @@ export const resolvers = {
 
         updateTodo: async (
             _: unknown,
-            { input }: { input: { id: string; title?: string; completed?: boolean } }
+            {
+                input
+            }: {
+                input: {
+                    id: string;
+                    title?: string;
+                    completed?: boolean;
+                }
+            }
         ) => {
 
             return await Todo.findByIdAndUpdate(

@@ -12,11 +12,18 @@ type Todo {
 
 type Query {
 
-    getTodos: [Todo!]!
+    getTodos(
+        page: Int,
+        limit: Int
+    ): [Todo!]!
 
     getTodo(
         id: ID!
     ): Todo
+
+    searchTodos(
+        title: String!
+    ): [Todo]
 
 }
 
